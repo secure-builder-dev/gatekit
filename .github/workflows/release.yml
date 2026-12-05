@@ -1,10 +1,11 @@
-name: weekly release
+name: daily release
 
-# Every Monday: bump each scanner to its newest version, run the tests, and if anything changed
-# and the tests pass, publish a new gatekit release. Teams' copies pick it up automatically.
+# Every day: bump each scanner to its newest version, run the tests, and if anything changed
+# and the tests pass, publish a new gatekit release. Teams' copies pick it up on their first
+# command of the day.
 on:
   schedule:
-    - cron: "0 6 * * 1"
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -34,6 +35,9 @@ jobs:
       - name: Gate wiring (fake reviewer)
         if: steps.bump.outputs.changed == 'true'
         run: bash tests/gate-smoke.sh
+      - name: Daily refresh (fake tools)
+        if: steps.bump.outputs.changed == 'true'
+        run: bash tests/daily-smoke.sh
       - name: End-to-end on a sample app (real scanners)
         if: steps.bump.outputs.changed == 'true'
         run: bash tests/e2e.sh

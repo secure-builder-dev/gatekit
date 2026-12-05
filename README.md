@@ -149,13 +149,22 @@ Everything in `records/` is committed on your branch, so reviewers see it in the
 
 ## Staying up to date
 
-- **Gatekit** checks for a new release before each command and updates itself, then commits
-  `gatekit: update to vX.Y.Z`. If it can't reach GitHub for 14 days, it stops until it can.
-- **Scanners** are bumped weekly in this repo, tested, and released.
-- **CVE lists** download fresh on every scan.
-- **Security rules** (NIST 800-53, OWASP Top 10, DISA STIGs) are fetched before a review, at most
-  once a day. Each gate-log line records which edition it used, so you can always see why
-  something passed.
+Everything is refreshed on the first `make scans` of each day. Open a project on Monday after a
+weekend away, run `make scans`, and it scans with that morning's scanners, CVE lists and rules.
+
+- **Gatekit** checks for a new release on the first command of each day (and at most every 6 hours
+  after that) and updates itself, then commits `gatekit: update to vX.Y.Z`. If it can't reach
+  GitHub for 14 days, it stops until it can.
+- **Scanners** are bumped to their newest versions every day in this repo, tested, and released.
+  Your copy gets them with that update.
+- **CVE lists** (Grype, Trivy) and **virus signatures** (ClamAV) are downloaded by the first scan
+  of each day. If one can't be downloaded, the scan says so and its verdict is FAIL until a later
+  scan gets it: an old CVE list can't find a new CVE. `SCAN_ALLOW_STALE_DATA=1 make scans` accepts
+  the old list for one run, and the verdict still names it.
+- **Security rules** (NIST 800-53, OWASP Top 10, DISA STIGs) are fetched by the first scan of each
+  day, or before a review if no scan has fetched them that day. If they can't be fetched the scan
+  still runs, but the review won't until they can. Each gate-log line records which edition it
+  used, so you can always see why something passed.
 
 ---
 

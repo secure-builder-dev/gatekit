@@ -21,5 +21,7 @@ jobs:
         run: bash tests/mutation-smoke.sh
       - name: Gate wiring (fake reviewer)
         run: bash tests/gate-smoke.sh
+      - name: Daily refresh (fake tools)
+        run: bash tests/daily-smoke.sh
       - name: End-to-end on a sample app
         run: bash tests/e2e.sh
