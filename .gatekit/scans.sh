@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # scans.sh — `make scans`.
 #
-#   1. Run every scanner.
-#   2. If anything is fixable, run make patch (which fixes, tests, commits and re-scans).
-#   3. Copy the POAM list into this branch's records and print the one-line verdict.
+#   1. On the first scan of the day: fetch the latest security rule sets, CVE lists and virus
+#      signatures. (The newest scanner versions arrive with gatekit's own update, which .gatekit/gk
+#      also checks for on the first command of the day.)
+#   2. Run every scanner.
+#   3. If anything is fixable, run make patch (which fixes, tests, commits and re-scans).
+#   4. Copy the POAM list into this branch's records and print the one-line verdict.
 #
-# GK_NO_PATCH=1 skips step 2 (patch.sh sets it when it re-scans, so they don't loop).
+# GK_NO_PATCH=1 skips step 3 (patch.sh sets it when it re-scans, so they don't loop).
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/lib/common.sh"
@@ -14,7 +17,12 @@ S="$GK_DIR/scan"
 mkdir -p "$SCAN_RESULTS_DIR"
 gk_say "scanning $GK_BRANCH (results in ${SCAN_RESULTS_DIR#$GK_ROOT/})"
 
+# The scanners don't read the rule sets, so a failed fetch doesn't fail the scan; the gate does.
+bash "$GK_DIR/gate/frameworks-daily.sh" \
+  || gk_say "warning: couldn't fetch today's security rule sets. The scan goes ahead; make gates-light / gates-heavy won't review until they can be fetched."
+
 bash "$S/pull-images.sh"
+bash "$S/refresh-data.sh"
 bash "$S/build-images.sh"
 for r in run-hadolint run-checkov run-clamav run-grype run-trivy run-npm-audit run-eslint; do
   bash "$S/$r.sh" || true

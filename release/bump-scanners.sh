@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # bump-scanners.sh — move each pinned scanner in .gatekit/scan/tool-versions.env to its newest
-# release on Docker Hub. Run weekly by .github/workflows/release.yml; prints what moved.
+# release on Docker Hub. Run daily by .github/workflows/release.yml; prints what moved.
 #
 # ClamAV is left alone: see the note in tool-versions.env.
 set -euo pipefail

@@ -47,16 +47,26 @@ FIXABLE=0; POAM=0; MALWARE=no
 [ -f "$R/poam-candidates.md" ] && { POAM=$(grep -c '^## '  "$R/poam-candidates.md" 2>/dev/null); POAM=${POAM:-0}; }
 [ -f "$R/dispatch.md" ] && grep -q 'INFECTION DETECTED' "$R/dispatch.md" 2>/dev/null && MALWARE=yes
 
+# CVE lists or virus signatures that today's first scan could not refresh (refresh-data.sh).
+STALE=""; ACCEPTED=""
+if [ -f "$R/stale-data" ]; then
+  STALE="$(awk '$2 == "stale" { printf " %s", $1 }' "$R/stale-data")"
+  ACCEPTED="$(awk '$2 == "accepted" { printf " %s", $1 }' "$R/stale-data")"
+fi
+
 BLOCKING=no
 [ -f "$R/dispatch.md" ] && BLOCKING=yes
+[ -n "$STALE" ] && BLOCKING=yes
 [ "$RAN" -lt "$TOTAL" ] && BLOCKING=yes
 
 VERDICT=PASS
 [ "$BLOCKING" = yes ] && VERDICT=FAIL
 
-printf 'Scan: %s — %s/%s scanners ran%s%s · %s fixable%s · %s POAM candidate(s), not blocking\n' \
+printf 'Scan: %s — %s/%s scanners ran%s%s%s%s · %s fixable%s · %s POAM candidate(s), not blocking\n' \
   "$VERDICT" "$RAN" "$TOTAL" "${MISSING:+ (did not run:$MISSING)}" \
-  "${EMPTY_SCOPE:+ (nothing in scope:$EMPTY_SCOPE)}" "$FIXABLE" \
+  "${EMPTY_SCOPE:+ (nothing in scope:$EMPTY_SCOPE)}" \
+  "${STALE:+ (CVE lists not refreshed today:$STALE)}" \
+  "${ACCEPTED:+ (CVE lists not refreshed today, accepted:$ACCEPTED)}" "$FIXABLE" \
   "$([ "$MALWARE" = yes ] && printf ' · MALWARE DETECTED')" "$POAM"
 
 if [ "${GATE_LINE_STAMP:-0}" = 1 ]; then

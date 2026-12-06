@@ -95,6 +95,17 @@ tool_freshclam() {
   fi
 }
 
+# clamav_age_from "<clamscan --version line>" — how many days old the signatures are.
+clamav_age_from() {
+  local v epoch now
+  v=$(printf '%s' "${1:-}" | awk -F'/' '{print $3}')
+  [ -n "$v" ] || return 1
+  epoch=$(date -d "$v" +%s 2>/dev/null || date -j -f "%a %b %d %T %Y" "$v" +%s 2>/dev/null || echo 0)
+  [ "$epoch" != 0 ] || return 1
+  now=$(date +%s)
+  echo $(( (now - epoch) / 86400 ))
+}
+
 tool_grype() {
   if [ "$(scan_engine)" = native ]; then grype "$@"; else
     docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \

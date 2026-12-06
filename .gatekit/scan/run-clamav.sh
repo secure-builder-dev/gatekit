@@ -28,16 +28,6 @@ clamav_version_line() {
   tool_clamscan "$SCAN_TARGET" --version 2>&1 | head -1 || true
 }
 
-clamav_age_from() {
-  local v epoch now
-  v=$(printf '%s' "${1:-}" | awk -F'/' '{print $3}')
-  [ -n "$v" ] || return 1
-  epoch=$(date -d "$v" +%s 2>/dev/null || date -j -f "%a %b %d %T %Y" "$v" +%s 2>/dev/null || echo 0)
-  [ "$epoch" != 0 ] || return 1
-  now=$(date +%s)
-  echo $(( (now - epoch) / 86400 ))
-}
-
 VERSION_LINE=$(clamav_version_line)
 AGE_DAYS=$(clamav_age_from "$VERSION_LINE" || echo "")
 SIG_STATE=ok

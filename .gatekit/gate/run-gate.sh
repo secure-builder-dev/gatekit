@@ -33,17 +33,10 @@ fi
 SCAN_LINE="$(bash "$GK_DIR/scan/gate-line.sh" 2>/dev/null | tail -1)"
 
 # ── 2. latest rule sets ───────────────────────────────────────────────────────
-# Fetched at most once a day per machine (the STIG download is large). Every run records the edition used.
-FW_STAMP="$GK_DIR/.state/frameworks-fetched"; mkdir -p "$GK_DIR/.state"
-if [ "$(cat "$FW_STAMP" 2>/dev/null)" != "$(date +%F)" ]; then
-  gk_say "fetching the latest security rule sets (once a day)"
-  bash "$HERE/refresh-frameworks.sh" --adopt > "$GK_DIR/.state/frameworks-refresh.log" 2>&1; rc=$?
-  if [ "$rc" -eq 1 ]; then
-    sed 's/^/  /' "$GK_DIR/.state/frameworks-refresh.log" | tail -15
-    gk_die "couldn't fetch the latest rule sets, so the gate won't run on old ones. Check your internet connection and try again."
-  fi
-  date +%F > "$FW_STAMP"
-fi
+# Fetched at most once a day per machine (the STIG download is large): by the first make scans of
+# the day, or here. Every run records the edition used.
+bash "$HERE/frameworks-daily.sh" \
+  || gk_die "couldn't fetch the latest rule sets, so the gate won't run on old ones. Check your internet connection and try again."
 FRAMEWORKS="$(python3 - "$GK_DIR/frameworks" <<'PY'
 import hashlib, json, os, sys
 d = sys.argv[1]
@@ -62,10 +55,6 @@ print(", ".join([
 ]))
 PY
 )"
-if [ -n "$(git status --porcelain -- .gatekit/frameworks)" ]; then
-  git add -- .gatekit/frameworks && git commit -q -m "gatekit: security rule sets updated" -- .gatekit/frameworks \
-    && gk_say "rule sets changed since last run — committed the new editions"
-fi
 
 # ── 3. mechanical checks ──────────────────────────────────────────────────────
 BASE_REF="origin/$GK_BASE"; git rev-parse -q --verify "$BASE_REF" >/dev/null || BASE_REF="$GK_BASE"

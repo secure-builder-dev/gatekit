@@ -1,7 +1,8 @@
 # update.sh — gatekit keeps itself up to date. Sourced by .gatekit/gk before every command.
 #
 # What it does:
-#   1. At most every 6 hours, asks GitHub for the newest gatekit release.
+#   1. On the first command of each day, and at most every 6 hours after that, asks GitHub for
+#      the newest gatekit release. A release carries the newest scanner versions.
 #   2. If it's newer than .gatekit/VERSION, downloads it, swaps in the new kit files,
 #      keeps your own files (config.yaml, CONTROLS.md, records/, allowlists), and commits
 #      "gatekit: update to vX.Y.Z" on your branch.
@@ -37,11 +38,12 @@ gk_self_update() {
   [ "${GK_UPDATED:-0}" = 1 ] && return 0
   [ -f "$GK_ROOT/.gatekit-source" ] && return 0     # this is the gatekit repo itself
 
-  local now last_check last_ok repo cur latest tag tmp
+  local now today last_check last_ok repo cur latest tag tmp
   now=$(date +%s)
   last_check=$(cat "$GK_STATE/last-check" 2>/dev/null || echo 0)
-  [ $(( now - last_check )) -lt $GK_CHECK_EVERY ] && return 0
-  echo "$now" > "$GK_STATE/last-check"
+  today=$(date +%F)
+  [ $(( now - last_check )) -lt $GK_CHECK_EVERY ] && [ "$(cat "$GK_STATE/last-check-day" 2>/dev/null)" = "$today" ] && return 0
+  echo "$now" > "$GK_STATE/last-check"; echo "$today" > "$GK_STATE/last-check-day"
 
   repo="$(gk_repo)"; cur="$(gk_version)"
   latest="$(curl -fsSL --max-time 15 "https://api.github.com/repos/$repo/releases/latest" 2>/dev/null \
@@ -50,7 +52,7 @@ gk_self_update() {
   if [ -z "$latest" ]; then
     last_ok=$(cat "$GK_STATE/last-ok" 2>/dev/null || date -j -f %Y-%m-%d "$(sed -nE 's/^released:[[:space:]]*//p' "$GK_DIR/VERSION")" +%s 2>/dev/null || date -d "$(sed -nE 's/^released:[[:space:]]*//p' "$GK_DIR/VERSION")" +%s 2>/dev/null || echo 0)
     local age; age=$(gk_days_since "$last_ok")
-    rm -f "$GK_STATE/last-check"     # try again next run
+    rm -f "$GK_STATE/last-check" "$GK_STATE/last-check-day"     # try again next run
     if [ "$age" -ge "$GK_STALE_DAYS" ]; then
       gk_die "can't reach GitHub to update, and gatekit hasn't been confirmed current for $age days (limit $GK_STALE_DAYS). Connect to the internet and run the command again."
     fi

@@ -66,6 +66,9 @@ grep -q 'GATE_LINE_STAMP=1 bash "$S/gate-line.sh"' "$GK_SCANS" && _pass "scans.s
 grep -q 'GATE_LINE_STAMP' "$PROJECT_ROOT/.gatekit/gate/run-gate.sh" && _fail "run-gate.sh does not stamp" "it sets GATE_LINE_STAMP" || _pass "run-gate.sh does not stamp (it only reads the verdict)"
 [ "$(grep -n 'pull-images' "$GK_SCANS" | head -1 | cut -d: -f1)" -lt "$(grep -n 'run-hadolint' "$GK_SCANS" | head -1 | cut -d: -f1)" ] \
   && _pass "scans.sh pulls scanner images first" || _fail "scans.sh pulls scanner images first" "pull comes after a scanner"
+grep -q 'refresh-data.sh' "$GK_SCANS" && _pass "scans.sh refreshes the CVE lists (first scan of the day)" || _fail "scans.sh refreshes the CVE lists (first scan of the day)" "refresh-data.sh not called"
+grep -q 'frameworks-daily.sh' "$GK_SCANS" && _pass "scans.sh fetches the rule sets (first scan of the day)" || _fail "scans.sh fetches the rule sets (first scan of the day)" "frameworks-daily.sh not called"
+grep -q 'frameworks-daily.sh' "$PROJECT_ROOT/.gatekit/gate/run-gate.sh" && _pass "run-gate.sh fetches the rule sets if no scan has today" || _fail "run-gate.sh fetches the rule sets if no scan has today" "frameworks-daily.sh not called"
 grep -q 'pull-images.sh.*|| true' "$GK_SCANS" && _fail "scans.sh does not swallow a failed image pull" "|| true on pull" || _pass "scans.sh does not swallow a failed image pull"
 
 echo ""
@@ -819,6 +822,21 @@ else
     || _fail "…so the verdict is FAIL and names grype" "got: $g_out"
   rm -rf "$dir"
 fi
+
+# A CVE list that today's first scan could not refresh blocks, even when every scanner is clean.
+stale_verdict() {   # stale_verdict <label> <stale-data content> <expect PASS|FAIL> <expected text>
+  local dir out; dir=$(mktemp -d)
+  cp "$FIXTURE_DIR/clean/"* "$dir/" 2>/dev/null
+  printf '%s\n' "$2" > "$dir/stale-data"
+  out=$(SCAN_RESULTS_DIR="$dir" bash "$GL" 2>&1)
+  if echo "$out" | grep -q "Scan: $3" && echo "$out" | grep -q "$4"; then _pass "$1"
+  else _fail "$1" "got: $out"; fi
+  rm -rf "$dir"
+}
+stale_verdict "a clean scan on a CVE list not refreshed today is FAIL" \
+  "grype stale" FAIL "CVE lists not refreshed today: grype)"
+stale_verdict "an accepted old CVE list is named but does not block" \
+  "trivy accepted" PASS "CVE lists not refreshed today, accepted: trivy)"
 
 echo ""
 echo "=== Group 8: ClamAV signature freshness guard ==="
