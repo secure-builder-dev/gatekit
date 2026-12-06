@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1130" width="1240" height="1130">
+  <defs>
+    <style>
+      .m  { font-family: 'JetBrains Mono', monospace; font-size: 12px; fill: #9aa3ad; }
+      .l  { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 3.2px; font-weight: 500; }
+      .h  { font-family: Inter, sans-serif; font-size: 21px; font-weight: 700; fill: #f3f5f7; }
+      .c  { text-anchor: middle; }
+      .blue { fill: #5b9bd5; } .org { fill: #dc9a5e; } .tan { fill: #b7a18b; } .red { fill: #d4526e; } .grn { fill: #4fae68; } .wht { fill: #f3f5f7; } .gry { fill: #8b949e; }
+      .box { fill: #1c2128; stroke-width: 1.6; }
+      .ln  { fill: none; stroke: #7d8794; stroke-width: 1.6; }
+    </style>
+    <marker id="a"  viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12 z" fill="#7d8794"/></marker>
+    <marker id="ao" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12 z" fill="#dc9a5e"/></marker>
+    <marker id="ar" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12 z" fill="#d4526e"/></marker>
+  </defs>
+
+  <rect width="1240" height="1130" fill="#0d1117"/>
+  <rect width="1240" height="1130" rx="18" fill="#1c2128"/>
+
+  <text x="595" y="52" class="l c gry">GATEKIT</text>
+  <text x="595" y="82" class="h c">a code reviewer that sits on top of how you already build</text>
+
+  <!-- containers -->
+  <rect x="310" y="292" width="570" height="664" rx="12" fill="none" stroke="#dc9a5e" stroke-width="1.5" stroke-dasharray="9 7"/>
+  <rect x="400" y="282" width="108" height="20" fill="#1c2128"/>
+  <rect x="560" y="282" width="70" height="20" fill="#1c2128"/>
+  <text x="415" y="297" class="l org">GATEKIT</text>
+
+  <rect x="335" y="650" width="520" height="282" rx="10" fill="none" stroke="#b7a18b" stroke-width="1.5" stroke-dasharray="9 7"/>
+  <rect x="412" y="640" width="390" height="20" fill="#1c2128"/>
+  <text x="424" y="656" class="l tan">FRESH SESSION</text>
+  <text x="611" y="656" class="l tan">make gates-heavy</text>
+
+  <!-- fail path -->
+  <path d="M360 854 H215 V168 H358" fill="none" stroke="#d4526e" stroke-width="1.6" marker-end="url(#ar)"/>
+  <path d="M360 728 H215" fill="none" stroke="#d4526e" stroke-width="1.6"/>
+  <circle cx="215" cy="728" r="4.5" fill="#d4526e"/>
+  <text class="m red" text-anchor="end"><tspan x="200" y="540">either part fails</tspan><tspan x="200" y="560">tickets on your branch</tspan><tspan x="200" y="580">fix them your way</tspan></text>
+
+  <!-- arrows down the middle -->
+  <path class="ln" d="M595 216 V300" marker-end="url(#a)"/>
+  <text x="609" y="256" class="m blue">a branch with commits</text>
+  <path class="ln" d="M595 426 V480" marker-end="url(#a)"/>
+  <text x="609" y="456" class="m org">something fixable</text>
+  <path class="ln" d="M595 578 V678" marker-end="url(#a)"/>
+  <text x="609" y="604" class="m grn">scan green</text>
+  <path class="ln" d="M595 776 V804" marker-end="url(#a)"/>
+  <text x="609" y="794" class="m grn">pass</text>
+  <path class="ln" d="M595 902 V988" marker-end="url(#a)"/>
+  <text x="609" y="977" class="m grn">pass → verdict in your PR</text>
+
+  <!-- re-scan loop -->
+  <path d="M360 530 H332 V378 H358" fill="none" stroke="#dc9a5e" stroke-width="1.6" marker-end="url(#ao)"/>
+  <text class="m org c" transform="translate(348 455) rotate(-90)">re-scan</text>
+
+  <!-- boxes -->
+  <rect class="box" x="360" y="120" width="470" height="96" rx="8" stroke="#5b9bd5"/>
+  <text x="595" y="151" class="l c blue">YOUR HARNESS</text>
+  <text x="595" y="181" class="h c">build it your way</text>
+  <text x="595" y="204" class="m c">any agent · any workflow · or by hand</text>
+
+  <rect class="box" x="360" y="330" width="470" height="96" rx="8" stroke="#dc9a5e"/>
+  <text x="595" y="361" class="l c org">SCAN</text>
+  <text x="595" y="391" class="h c">make scans</text>
+  <text x="595" y="414" class="m c" style="font-size:11.5px">hadolint · checkov · clamav · grype · trivy · npm audit · eslint</text>
+
+  <rect class="box" x="360" y="482" width="470" height="96" rx="8" stroke="#dc9a5e"/>
+  <text x="595" y="513" class="l c org">AUTO-PATCH</text>
+  <text x="595" y="543" class="h c">make patch</text>
+  <text x="595" y="566" class="m c">fix · run your tests · commit only if green</text>
+
+  <rect class="box" x="360" y="680" width="470" height="96" rx="8" stroke="#b7a18b"/>
+  <text x="595" y="711" class="l c tan">PART 1</text>
+  <text x="595" y="741" class="h c">do the tests prove the code?</text>
+  <text x="595" y="764" class="m c">coverage · negative tests · break each control</text>
+
+  <rect class="box" x="360" y="806" width="470" height="96" rx="8" stroke="#b7a18b"/>
+  <text x="595" y="837" class="l c tan">PART 2</text>
+  <text x="595" y="867" class="h c">is it secure?</text>
+  <text x="595" y="890" class="m c">checklist · attacker review · edge-case hunt</text>
+
+  <rect class="box" x="360" y="990" width="470" height="88" rx="8" stroke="#f3f5f7" stroke-width="2.2"/>
+  <text x="595" y="1021" class="l c wht">THE ONLY HUMAN STEP</text>
+  <text x="595" y="1052" class="h c">a human reviews and merges</text>
+
+  <!-- side notes -->
+  <text x="905" y="150" class="l blue">NOTHING TO CHANGE</text>
+  <text class="m"><tspan x="905" y="170">one folder in your repo</tspan><tspan x="905" y="188">one line in your Makefile</tspan></text>
+
+  <path d="M830 346 H896" fill="none" stroke="#dc9a5e" stroke-width="1.5" stroke-dasharray="2 5"/>
+  <text x="905" y="324" class="l org">FRESH EVERY DAY</text>
+  <text class="m"><tspan x="905" y="344">the day's first scan pulls the</tspan><tspan x="905" y="362">newest scanners · CVE lists ·</tspan><tspan x="905" y="380">virus signatures · rule sets</tspan></text>
+
+  <path d="M830 410 H896" fill="none" stroke="#dc9a5e" stroke-width="1.5" stroke-dasharray="2 5"/>
+  <text x="905" y="414" class="l org">NO FIX YET</text>
+  <text class="m"><tspan x="905" y="434">listed for your POAM</tspan><tspan x="905" y="452">never blocks the PR</tspan></text>
+
+  <text x="905" y="676" class="l tan">COLD</text>
+  <text class="m"><tspan x="905" y="696">never sees how the code</tspan><tspan x="905" y="714">was written</tspan></text>
+  <text x="905" y="752" class="l tan">SPECIFIC</text>
+  <text class="m"><tspan x="905" y="772">every finding is a file:line</tspan><tspan x="905" y="790">and a test you can write</tspan></text>
+  <text x="905" y="828" class="l tan">HANDS OFF</text>
+  <text class="m"><tspan x="905" y="848">never edits your code,</tspan><tspan x="905" y="866">pushes or merges</tspan></text>
+  <text x="905" y="904" class="l tan">CURRENT</text>
+  <text class="m"><tspan x="905" y="924">reviews against today's</tspan><tspan x="905" y="942">NIST · OWASP · STIG rules</tspan></text>
+</svg>
